@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.0.1] - 2026-12-19
+
+### Changed
+
+- Simplify event rendering, calendar parsing, and API response handling.
+- Update Nuxt and its PWA integration, and standardize on Node.js 24.21.0.
+- Update Playwright to 1.66.1 and pin the PR checks runner to Ubuntu 26.04.
+
+### Security
+
+- Update direct and transitive npm dependencies to resolve all reported `npm audit` findings.
+
 ## [3.0.0] - 2026-07-08
 
 ### Added
