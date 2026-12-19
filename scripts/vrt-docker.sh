@@ -21,7 +21,7 @@
 set -eu
 
 mode="${1:-compare}"
-image="mcr.microsoft.com/playwright:v1.59.1-noble"
+image="mcr.microsoft.com/playwright:v1.66.1-noble"
 node_version="$(cat .nvmrc)"
 workdir="$(pwd)"
 node_modules_volume="otd-vrt-node_modules"

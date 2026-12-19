@@ -44,7 +44,7 @@
   },
   "devDependencies": {
     "@nuxt/test-utils": "^4.0.0",
-    "@playwright/test": "1.59.1",
+    "@playwright/test": "1.66.1",
     "@types/luxon": "^3.7.1",
     "@vitejs/plugin-vue": "^6.0.9",
     "@vitest/coverage-v8": "^4.1.12",
