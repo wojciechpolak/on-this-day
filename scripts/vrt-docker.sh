@@ -22,6 +22,7 @@ set -eu
 
 mode="${1:-compare}"
 image="mcr.microsoft.com/playwright:v1.59.1-noble"
+node_version="$(cat .nvmrc)"
 workdir="$(pwd)"
 node_modules_volume="otd-vrt-node_modules"
 
@@ -45,4 +46,4 @@ docker run --rm --init --ipc=host \
   -v "$node_modules_volume":/work/node_modules \
   -w /work \
   "$image" \
-  bash -lc "$vrt_command"
+  npm exec --yes --package="node@$node_version" -- bash -c "$vrt_command"
