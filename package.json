@@ -32,12 +32,14 @@
   },
   "dependencies": {
     "@vite-pwa/nuxt": "^2.0.5",
-    "cheerio": "^1.2.0",
-    "domhandler": "^5.0.3",
+    "domhandler": "^6.0.1",
+    "domutils": "^4.1.2",
     "ical-generator": "^10.1.0",
     "luxon": "^3.7.2",
     "node-cache": "^5.1.2",
     "nuxt": "^4.7.1",
+    "parse5": "^8.1.1",
+    "parse5-htmlparser2-tree-adapter": "^8.0.2",
     "vue": "^3.5.31",
     "vue-router": "^5.0.4",
     "winston": "^3.19.0"
@@ -62,15 +64,6 @@
     },
     "archiver": {
       "readdir-glob": "^4.0.0"
-    },
-    "cheerio": {
-      "undici": "^7.30.1"
-    },
-    "cheerio-select": {
-      "css-what": "^8.1.0"
-    },
-    "css-select": {
-      "css-what": "^8.1.0"
     },
     "js-beautify": {
       "editorconfig": "^4.0.3",

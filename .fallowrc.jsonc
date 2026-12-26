@@ -9,4 +9,6 @@
         // Stubs for Nuxt's `#imports`, wired up through a vitest.config.ts alias.
         "src/test/nuxt-imports.ts",
     ],
+    // Nuxt resolves vue-tsc dynamically when running nuxi typecheck.
+    "ignoreDependencies": ["vue-tsc"],
 }

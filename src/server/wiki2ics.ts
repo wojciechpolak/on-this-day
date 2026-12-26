@@ -19,8 +19,10 @@
 
 import ical from 'ical-generator';
 import { isTag, type Element } from 'domhandler';
+import { findAll, prepend, removeElement, textContent } from 'domutils';
 import { DateTime } from 'luxon';
-import * as cheerio from 'cheerio';
+import { parse, serialize } from 'parse5';
+import { adapter as treeAdapter } from 'parse5-htmlparser2-tree-adapter';
 import logger from './logger';
 
 const wikiExtractor: Record<string, RegExp> = {
@@ -313,46 +315,19 @@ export function extractEventsFromContent(
     title: string,
     lang: string,
 ): WikiEvent[] {
-    const $ = cheerio.load(content);
+    const document = parse(content, { treeAdapter });
     const events: WikiEvent[] = [];
 
-    $('li').each((_i: number, elem) => {
-        // Remove all <sup> elements within this <li>
-        $(elem).find('sup').remove();
+    for (const item of findAll((element) => element.name === 'li', document)) {
+        for (const reference of findAll((element) => element.name === 'sup', item)) {
+            removeElement(reference);
+        }
 
-        // Process all <a> tags to include full URLs
-        $(elem)
-            .find('a')
-            .each((_i, link) => {
-                const $link = $(link);
-                const href = $link.attr('href');
+        rewriteLinks(item, title, lang);
 
-                if (!href) {
-                    return;
-                }
+        unwrapElements(item);
 
-                // Build the full URL
-                let fullUrl = href;
-                if (href.startsWith('/')) {
-                    fullUrl = `https://${lang}.wikipedia.org${href}`;
-                } else if (href.startsWith('#')) {
-                    fullUrl =
-                        `https://${lang}.wikipedia.org/wiki/` + encodeURIComponent(title) + href;
-                } else if (href.startsWith('http')) {
-                    // fullUrl is already complete
-                } else {
-                    fullUrl = `https://${lang}.wikipedia.org/wiki/${href}`;
-                }
-
-                // Update the href attribute to the full URL
-                $link.attr('href', fullUrl).attr('rel', 'noreferrer').attr('target', '_blank');
-            });
-
-        // Remove all tags except <a> by unwrapping them
-        unwrapElements($, elem);
-
-        const text = $(elem).text().replace(/\s+/g, ' ').trim();
-        const htmlContent = $(elem).html() ?? '';
+        const text = textContent(item).replace(/\s+/g, ' ').trim();
 
         // Check if a text starts with a year and an en dash
         if ((wikiExtractor[lang] || wikiExtractor['en'] || / /).test(text)) {
@@ -363,27 +338,55 @@ export function extractEventsFromContent(
                 .trim();
             events.push({
                 text: cleanedText,
-                html: htmlContent,
+                html: serialize(item, { treeAdapter }),
             });
         }
-    });
+    }
     return events;
 }
 
+function rewriteLinks(item: Element, title: string, lang: string) {
+    for (const link of findAll((element) => element.name === 'a', item)) {
+        const href = link.attribs.href;
+        if (!href) {
+            continue;
+        }
+
+        let fullUrl = href;
+        if (href.startsWith('/')) {
+            fullUrl = `https://${lang}.wikipedia.org${href}`;
+        } else if (href.startsWith('#')) {
+            fullUrl = `https://${lang}.wikipedia.org/wiki/${encodeURIComponent(title)}${href}`;
+        } else if (!href.startsWith('http')) {
+            fullUrl = `https://${lang}.wikipedia.org/wiki/${href}`;
+        }
+        link.attribs.href = fullUrl;
+        link.attribs.rel = 'noreferrer';
+        link.attribs.target = '_blank';
+    }
+}
+
 /**
- * Recursive function to unwrap all elements except <a>
+ * Unwrap elements from the inside out, preserving anchors and their contents.
  */
-function unwrapElements($: cheerio.CheerioAPI, element: Element) {
-    $(element)
-        .contents()
-        .each(function (_index: number, elem) {
-            if (isTag(elem) && elem.name !== 'a') {
-                // Recursively process child elements
-                unwrapElements($, elem);
-                // Replace the element with its contents
-                $(elem).replaceWith($(elem).contents());
+function unwrapElements(element: Element) {
+    const wrappers: Element[] = [];
+    const pending = [element];
+    for (const parent of pending) {
+        for (const child of parent.children) {
+            if (isTag(child) && child.name !== 'a') {
+                pending.push(child);
+                wrappers.push(child);
             }
-        });
+        }
+    }
+
+    for (const wrapper of wrappers.reverse()) {
+        for (const child of [...wrapper.children]) {
+            prepend(wrapper, child);
+        }
+        removeElement(wrapper);
+    }
 }
 
 /**
